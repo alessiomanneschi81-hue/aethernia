@@ -12,6 +12,13 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const r = e.request;
   if (r.method !== 'GET' || new URL(r.url).origin !== location.origin) return;
-  // pagina: prima la copia sul telefono (si apre subito, anche senza rete)
-  e.respondWith(caches.match(r, { ignoreSearch: true }).then(x => x || (r.mode === 'navigate' ? caches.match('index.html') : null)).then(x => x || fetch(r)));
+  const u = new URL(r.url); u.search = ''; u.hash = '';
+  const delGioco = FILE.some(f => new URL(f, self.registration.scope).href === u.href);
+  if (delGioco) {
+    // file del gioco: prima la copia sul telefono (si apre subito, anche senza rete)
+    e.respondWith(caches.match(u.href).then(x => x || fetch(r)));
+  } else if (r.mode === 'navigate') {
+    // altre pagine (per esempio la privacy): dalla rete; senza rete, il gioco
+    e.respondWith(fetch(r).catch(() => caches.match('index.html')));
+  }
 });

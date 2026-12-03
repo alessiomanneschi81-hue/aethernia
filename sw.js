@@ -4,7 +4,8 @@
 const CACHE = 'prezzo-ricordi-425198f61478';
 const FILE = ["./", "index.html", "manifest.webmanifest", "apple-touch-icon.png", "favicon-64.png", "icona-192.png", "icona-512.png", "icona-maschera-192.png", "icona-maschera-512.png", "A01.webp", "A02.webp", "A03.webp", "A04.webp", "A05.webp", "A06.webp", "A07.webp", "A08.webp", "A09.webp", "A10.webp", "A11.webp", "A12.webp", "A13.webp", "A14.webp", "B01.webp", "B02.webp", "B03.webp", "B04.webp", "B05.webp", "B06.webp", "B07.webp", "B08.webp", "B09.webp", "B10.webp", "B11.webp", "B12.webp", "B13.webp", "B14.webp", "M01.webp", "M02.webp", "M03.webp", "M04.webp", "M05.webp", "M06.webp", "M07.webp", "N01.webp", "S01.webp", "S02.webp", "S03.webp", "S04.webp", "S05.webp", "S06.webp", "S07.webp", "V01.webp", "V02.webp", "V03.webp", "V04.webp", "V05.webp", "V06.webp", "V07.webp", "dorso.webp", "fam-gomitolo.webp", "fam-lumaca.webp", "fam-pesce.webp", "fam-riccio.webp", "luogo-contrade.webp", "luogo-costa.webp", "luogo-foglialuna.webp", "luogo-fontane.webp", "luogo-sotterranea.webp", "luogo-squarcio.webp", "luogo-statue.webp"];
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILE)));
+  // la versione nuova prende il posto della vecchia subito: la pagina aperta non si ricarica, ma i file nuovi sono pronti
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILE)).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('prezzo-ricordi-') && n !== CACHE).map(n => caches.delete(n)))).then(() => self.clients.claim()));

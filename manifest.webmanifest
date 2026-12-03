@@ -1,0 +1,42 @@
+{
+  "name": "Aethernia – Il prezzo dei ricordi",
+  "short_name": "Aethernia",
+  "description": "Gioco di carte nel mondo di Aethernia: ogni carta è un ricordo, o lo vivi o lo paghi.",
+  "lang": "it",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#17122b",
+  "theme_color": "#17122b",
+  "categories": [
+    "games"
+  ],
+  "icons": [
+    {
+      "src": "icona-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icona-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icona-maschera-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icona-maschera-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

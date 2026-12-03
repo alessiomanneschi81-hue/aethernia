@@ -1,0 +1,17 @@
+// Il prezzo dei ricordi — service worker (1.1 ✦ G66)
+// Tiene sul telefono tutto il gioco, così si gioca anche senza internet.
+// Una versione nuova si scarica in silenzio e parte alla prossima apertura: mai a metà partita.
+const CACHE = 'prezzo-ricordi-45dc62d3d67d';
+const FILE = ["./", "index.html", "manifest.webmanifest", "apple-touch-icon.png", "favicon-64.png", "icona-192.png", "icona-512.png", "icona-maschera-192.png", "icona-maschera-512.png", "A01.webp", "A02.webp", "A03.webp", "A04.webp", "A05.webp", "A06.webp", "A07.webp", "A08.webp", "A09.webp", "A10.webp", "A11.webp", "A12.webp", "A13.webp", "A14.webp", "B01.webp", "B02.webp", "B03.webp", "B04.webp", "B05.webp", "B06.webp", "B07.webp", "B08.webp", "B09.webp", "B10.webp", "B11.webp", "B12.webp", "B13.webp", "B14.webp", "M01.webp", "M02.webp", "M03.webp", "M04.webp", "M05.webp", "M06.webp", "M07.webp", "N01.webp", "S01.webp", "S02.webp", "S03.webp", "S04.webp", "S05.webp", "S06.webp", "S07.webp", "V01.webp", "V02.webp", "V03.webp", "V04.webp", "V05.webp", "V06.webp", "V07.webp", "dorso.webp", "fam-gomitolo.webp", "fam-lumaca.webp", "fam-pesce.webp", "fam-riccio.webp", "luogo-contrade.webp", "luogo-costa.webp", "luogo-foglialuna.webp", "luogo-fontane.webp", "luogo-sotterranea.webp", "luogo-squarcio.webp", "luogo-statue.webp"];
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILE)));
+});
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('prezzo-ricordi-') && n !== CACHE).map(n => caches.delete(n)))).then(() => self.clients.claim()));
+});
+self.addEventListener('fetch', e => {
+  const r = e.request;
+  if (r.method !== 'GET' || new URL(r.url).origin !== location.origin) return;
+  // pagina: prima la copia sul telefono (si apre subito, anche senza rete)
+  e.respondWith(caches.match(r, { ignoreSearch: true }).then(x => x || (r.mode === 'navigate' ? caches.match('index.html') : null)).then(x => x || fetch(r)));
+});

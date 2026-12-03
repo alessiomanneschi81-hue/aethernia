@@ -378,6 +378,11 @@ p{margin:.5em 0}
 .memo.meta.sopra{outline-style:solid;box-shadow:0 0 30px 4px #e9e4f266}
 .suggerimento{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom));z-index:71;pointer-events:none;background:#120e22e6;border:1px solid var(--bordo);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;white-space:nowrap}
 /* casa e barra delle sezioni (G63) */
+.suono-b{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);right:8px;z-index:40;width:40px;height:40px;border-radius:50%;padding:0;display:grid;place-items:center;font-size:18px;line-height:1;background:#0d1040cc;border:1px solid var(--bordo);color:var(--testo)}
+.app.gioco ~ .suono-b{display:none}
+.suono-b.muto,.testa .ico.muto{opacity:.65}
+.suoni{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;margin-top:6px}
+.suoni input[type=range]{width:100%;accent-color:var(--luce)}
 .app.casa{padding-bottom:calc(160px + env(safe-area-inset-bottom))}
 .app.con-tab{padding-bottom:calc(90px + env(safe-area-inset-bottom))}
 .app.casa .mazzo-t:not(.mio) span.piccolo{display:none}
@@ -441,7 +446,7 @@ p{margin:.5em 0}
 <body>
 <div class="app" id="app"></div>
 <script type="application/json" id="dati">{
- "versione": "prototipo 1.1 — 3/12/2026, interfaccia da app: Casa con «Gioca», tavolo in uno schermo, trascina la carta per viverla o pagarla, tablet in orizzontale (G62–G65)",
+ "versione": "prototipo 1.2 — 4/12/2026, i suoni: voce di Poppy in romanesco, musica ed effetti, con il bottone per toglierli (G69)",
  "forme": {
   "elementale": {
    "nome": "Elementale",
@@ -3671,7 +3676,7 @@ function bustina(){
     app.querySelector('[data-a="menu"]').onclick = () => { U.esitoB = null; U.schermo = 'menu'; disegna(); };
     return;
   }
-  if (!C.aperta) { if (!C.bustine.length) return torna(); K.apriBustina(D, C); salvaCol(C); U.girate = []; U.sceltaB = null; }
+  if (!C.aperta) { if (!C.bustine.length) return torna(); K.apriBustina(D, C); salvaCol(C); U.girate = []; U.sceltaB = null; SUONO.effetto('bustina'); }
   const a = C.aperta, f = fam(a.famiglio), girate = U.girate || [], tutte = girate.length >= a.scelte.length;
   const sentiero = D.collezione.sentieri[a.famiglio];
   app.innerHTML = `<div class="menu"><div class="esito"><h1>Bustina del ${esc(f.nome)}</h1></div>
@@ -3684,10 +3689,11 @@ function bustina(){
     ${tutte ? `<button class="primario inizia" data-a="prendi" ${U.sceltaB ? '' : 'disabled'}>${U.sceltaB ? 'Prendi ' + esc(M.carta(D, U.sceltaB).nome) : 'Tocca la carta che vuoi'}</button>` : '<button class="primario inizia" data-a="gira-tutte">Girale tutte</button>'}
     <p class="piccolo" style="text-align:center">Le carte che lasci diventano polvere di ricordo: con la polvere crei le carte che ti mancano.</p>
     <div class="secondari"><button data-a="col">Collezione</button></div></div>`;
-  app.querySelectorAll('[data-gira]').forEach(el => el.onclick = () => { U.girate = girate.concat([+el.dataset.gira]); bustina(); });
-  const gt = app.querySelector('[data-a="gira-tutte"]'); if (gt) gt.onclick = () => { U.girate = a.scelte.map((_, i) => i); bustina(); };
+  const suonaGira = idx => SUONO.effetto(idx.some(i => ['R', 'L'].includes(M.carta(D, a.scelte[i]).rarita)) ? 'carta-rara' : 'carta-tocca');
+  app.querySelectorAll('[data-gira]').forEach(el => el.onclick = () => { suonaGira([+el.dataset.gira]); U.girate = girate.concat([+el.dataset.gira]); bustina(); });
+  const gt = app.querySelector('[data-a="gira-tutte"]'); if (gt) gt.onclick = () => { suonaGira(a.scelte.map((_, i) => i).filter(i => !girate.includes(i))); U.girate = a.scelte.map((_, i) => i); bustina(); };
   app.querySelectorAll('[data-sceglie]').forEach(el => el.onclick = () => { if (!tutte) return; U.sceltaB = el.dataset.sceglie; bustina(); });
-  const pr = app.querySelector('[data-a="prendi"]'); if (pr) pr.onclick = () => { const r = K.scegliDallaBustina(D, C, U.sceltaB); if (r) { salvaCol(C); U.esitoB = r; U.sceltaB = null; bustina(); } };
+  const pr = app.querySelector('[data-a="prendi"]'); if (pr) pr.onclick = () => { const r = K.scegliDallaBustina(D, C, U.sceltaB); if (r) { SUONO.effetto('carta-gioca'); salvaCol(C); U.esitoB = r; U.sceltaB = null; bustina(); } };
   app.querySelector('[data-a="col"]').onclick = torna;
 }
 function collezione(){
@@ -3744,11 +3750,13 @@ function modale(html, dopo){
 }
 function poppy(righe){ return righe.map(r => `<div class="poppy"><div class="avatar" aria-hidden="true">✶</div><div class="fumetto">${esc(r)}</div></div>`).join(''); }
 function regole(){
-  modale(`<h2>Come si gioca</h2>${poppy(D.poppy.benvenuto.concat(D.poppy.regole))}
+  const v = modale(`<h2>Come si gioca</h2>${poppy(D.poppy.benvenuto.concat(D.poppy.regole))}
   <div class="riquadro piccolo" style="margin-top:10px;color:var(--testo)"><b>In breve.</b> 7 turni, 3 luoghi pescati a sorte fra 7 (se ne scopre uno a turno nei primi tre). Si parte con 6 carte; ogni turno ne peschi 1 (non nel primo); puoi <b>sbiadire</b> una carta (va nella Memoria: +1 Luce subito e +1 a ogni turno dopo); spendi la Luce per mettere carte sui luoghi; poi tutte le carte si scoprono: prima tutte quelle di chi sta vincendo più luoghi (a parità si alterna), e di ognuno prima gli alleati, poi gli incantesimi. Alla fine vince chi ha più Forza in 2 luoghi su 3. Il <b>Diario</b>, sotto il bottone «Fine turno», racconta che cosa è successo.
   <br><br><b>Velata:</b> l'avversario non la vede fino alla fine, ma vede quanto è costata. <b>Eco N:</b> l'effetto più forte se hai almeno N ricordi nella Memoria. <b>Lascito</b> (le carte con la «L»): quando sbiadisci la carta, fa subito un piccolo effetto, poi va nella Memoria come sempre. <b>Brucia N:</b> le carte di Magia Oscura sono molto forti, ma quando le giochi N ricordi della tua Memoria spariscono per sempre: da quel momento hai N Luce in meno a ogni turno. Conviene usarle verso la fine. Gli incantesimi non occupano posto: fanno il loro effetto e vanno via. Si mettono solo dove possono fare qualcosa: dove hai già un alleato, o dove l'avversario ha una carta scoperta, secondo quello che dice la carta.
   <br><br><b>Insieme:</b> la Minaccia mostra prima dove arriva (carta tratteggiata rossa). Lo squarcio arriva al turno 4 e cresce ogni turno.</div>
+  ${SUONO.comandi()}
   <p class="piccolo" style="margin-top:10px"><b>Privacy.</b> Il gioco non raccoglie nessun dato: niente account, pubblicità, acquisti o tracciamento. Partite, collezione e mazzi restano solo su questo dispositivo.</p>`);
+  SUONO.legaComandi(v);
 }
 function tipoTesto(d){
   const f = forma(d.forma || 'oscura');
@@ -3864,7 +3872,7 @@ function disegna(){
   if (S.modo === 'sfida') avv = avversari.map(a => `<div class="avv">${arte('fam-' + a.famiglio, 'ritr')}<div><b>${esc(a.nome)}</b>Memoria ${a.memoria.length} · mano ${a.mano.length}${M.famiglioAttivo(S, a) ? '' : ' · ferito'}</div></div>`).join('');
   else avv = `<div class="avv">${arte(D.minaccia.capo.id, 'ritr')}<div><b>La Minaccia</b>${S.turno < 4 ? 'lo squarcio arriva al turno 4' : 'lo squarcio è aperto'}</div></div>`;
   const pips = Array.from({ length: M.turniDi(S) }, (_, i) => `<i class="${i + 1 < S.turno ? 'fatto' : i + 1 === S.turno ? 'ora' : ''}"></i>`).join('');
-  const testa = `<div class="testa"><div class="sx"><button class="menu-b ico" data-a="menu" aria-label="Torna al menu">${ICONE.menu}</button><button class="ico" data-a="diario-t" aria-label="Diario della partita">${ICONE.diario}</button></div>
+  const testa = `<div class="testa"><div class="sx"><button class="menu-b ico" data-a="menu" aria-label="Torna al menu">${ICONE.menu}</button><button class="ico" data-a="diario-t" aria-label="Diario della partita">${ICONE.diario}</button>${SUONO.bottone()}</div>
     <div><div class="turno">Turno ${S.turno} di ${M.turniDi(S)}</div><div class="pips" aria-hidden="true">${pips}</div></div>${avv}</div>`;
 
   const colonne = S.luoghi.map((l, li) => {
@@ -3932,11 +3940,11 @@ function disegna(){
 
   app.querySelector('[data-a="menu"]').onclick = () => { salva(); U.schermo = 'menu'; disegna(); };
   const tocca = (el, fn) => { el.onclick = fn; el.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(e); } }; };
-  app.querySelectorAll('.mano .c').forEach(el => { tocca(el, () => { if (U.trascinato) { U.trascinato = false; return; } const uid = +el.dataset.uid; U.sel = U.sel === uid ? null : uid; U.legameScelta = false; U.riepilogo = null; disegna(); }); trascina(el, g); });
+  app.querySelectorAll('.mano .c').forEach(el => { tocca(el, () => { if (U.trascinato) { U.trascinato = false; return; } const uid = +el.dataset.uid; U.sel = U.sel === uid ? null : uid; if (U.sel != null) SUONO.effetto('carta-tocca'); U.legameScelta = false; U.riepilogo = null; disegna(); }); trascina(el, g); });
   app.querySelectorAll('.luogo[data-luogo]').forEach(el => el.onclick = e => {
     if (e.target.closest('.chip')) return;
     const li = +el.dataset.luogo;
-    if (U.legameScelta) { if (M.legame(S, U.vista, li)) { U.legameScelta = false; U.riepilogo = 'Legame pronto: farà effetto quando le carte si scoprono.'; salva(); } disegna(); return; }
+    if (U.legameScelta) { if (M.legame(S, U.vista, li)) { SUONO.effetto('legame'); U.legameScelta = false; U.riepilogo = 'Legame pronto: farà effetto quando le carte si scoprono.'; salva(); } disegna(); return; }
     if (selC && M.puoGiocare(D, S, U.vista, selC.uid, li)) return vivi(selC.uid, li, app.querySelector('.mano .c.sel'));
     if (e.target.closest('[data-info]')) { const d = ld(li); modale(`<div class="fila-img">${arte('luogo-' + d.id)}<div><h2>${esc(d.nome)}</h2><p>${esc(d.testo)}</p></div></div><p class="sapore">${esc(d.sapore)}</p><p class="piccolo">Fonte: ${esc(d.fonte)}</p>`); }
   });
@@ -3988,7 +3996,7 @@ function inFantasma(c){ let f = document.querySelector('.mano-f'); if (!f) { f =
 function modoApp(c){ app.className = 'app' + (c ? ' ' + c : ''); }
 function vivi(uid, li, el){
   const p = prendi(el);
-  M.gioca(D, S, U.vista, uid, li); U.sel = null; salva(); disegna();
+  M.gioca(D, S, U.vista, uid, li); U.sel = null; SUONO.effetto('carta-gioca'); salva(); disegna();
   const z = app.querySelectorAll(`.luogo[data-luogo="${li}"] .zona.mia .chip`); vola(p, z[z.length - 1]);
 }
 function paga(uid, el){
@@ -3998,6 +4006,7 @@ function paga(uid, el){
   const brPrima = g.bruciati.length;
   if (M.sbiadisci(D, S, U.vista, U.sel)) {
     U.sel = null; U.pulsa = true;
+    SUONO.effetto(g.bruciati.length > brPrima ? 'brucia' : 'sbiadisci');
     const L = g.ultimoLascito;
     U.riepilogo = L ? 'Lascito di ' + M.carta(D, L.cid).nome + ': ' + L.fatto + '. E +1 Luce ora e a ogni turno.' : 'Ricordo sbiadito: +1 Luce ora e +1 a ogni turno.';
     let prima = false;
@@ -4146,6 +4155,7 @@ function finisciTurno(){
   const prima = scopertiOra();
   const brPrima = S.giocatori.map(x => x.bruciati.length);
   U.sel = null; U.legameScelta = false;
+  const tieniPrima = SUONO.luoghiTenuti();
   M.pronto(D, S, U.vista);
   S.giocatori.forEach((g, i) => { if (g.ai && !g.pronto && !S.fine && S.turno === turnoPrima) M.turnoAI(D, S, i); });
   const h = umani();
@@ -4158,6 +4168,7 @@ function finisciTurno(){
     U.vista = h[0]; U.passa = h.length > 1 && !S.fine;
     const ora = scopertiOra(); U.flip = new Map(); let k = 0;
     ora.forEach(uid => { if (!prima.has(uid)) U.flip.set(uid, k++); });
+    SUONO.fineTurno(k > 0, tieniPrima, h.some(i => S.giocatori[i].bruciati.length > brPrima[i]));
     if (!S.fine) { const nuovo = S.turno <= S.luoghi.length ? M.luogoDati(D, S, S.turno - 1) : null; U.banner = ['Turno ' + S.turno, nuovo ? 'Si scopre ' + (nuovo.articolo || 'il') + ' ' + nuovo.nome : S.turno === M.turniDi(S) ? 'Ultimo turno!' : 'Le carte si sono scoperte']; }
     if (!S.fine && !S.guidata && h.some(i => S.giocatori[i].bruciati.length > brPrima[i]) && primaVoltaBruciato()) { U.riepilogo = POPPY_BRUCIATO; U.poppyTesto = POPPY_BRUCIATO; }
   }
@@ -4175,6 +4186,7 @@ function fineGuida(){
   modoApp('');
   document.querySelectorAll('.banner').forEach(b => b.remove());
   const vinto = S.esito.vince === 0;
+  if (!S.suonato) { S.suonato = true; SUONO.effetto(vinto ? 'vittoria' : 'sconfitta'); }
   app.innerHTML = `<div class="menu"><div class="esito ${vinto ? '' : 'perso'}"><h1>${vinto ? 'Ce l\'hai fatta!' : 'Quasi!'}</h1></div>
     ${poppy([vinto ? 'Ammazza! La Costa è tua. Hai capito er segreto: \'n ricordo o lo vivi, o lo paghi.' : 'Nun fa niente: mo\' sai come se gioca.'])}
     <div class="riquadro"><div class="titolo" style="font-size:18px">Che cosa hai imparato</div><ul class="perche">
@@ -4274,6 +4286,7 @@ function fine(){
     ${memorie}
     <button class="primario inizia" data-a="ancora">Gioca ancora</button><button data-a="menu">Torna al menu</button></div>`;
   app.querySelector('[data-a="ancora"]').onclick = inizia;
+  if (!S.suonato) { S.suonato = true; SUONO.effetto(e.vince === -1 ? 'luogo-perso' : buono ? 'vittoria' : 'sconfitta'); }
   const bs = app.querySelector('[data-a="scendi"]'); if (bs) bs.onclick = () => { const x = S.scendi; if (x.modo === 'sfida') { U.scelte.livello = x.a; try { localStorage.setItem('prezzo-ricordi-v1-livello', x.a); } catch(e){} } else U.scelte.difficolta = x.a; S.scendiFatto = 'Fatto: la prossima partita è al ' + NOME_LIV[x.a] + '.'; salva(); disegna(); };
   const br = app.querySelector('[data-a="resta"]'); if (br) br.onclick = () => { S.scendiFatto = 'Va bene: resti al ' + NOME_LIV[S.scendi.da] + '.'; salva(); disegna(); };
   const ab = app.querySelector('[data-a="apri-bustine"]'); if (ab) ab.onclick = () => { S = null; U.schermo = 'bustina'; U.girate = []; U.sceltaB = null; U.esitoB = null; disegna(); };
@@ -4281,6 +4294,170 @@ function fine(){
   app.querySelector('[data-a="diario-fine"]').onclick = () => diarioCompleto(S.giocatori[h[0]]);
   app.querySelector('[data-a="menu"]').onclick = () => { U.schermo = 'menu'; S = null; disegna(); };
 }
+
+// ---------- suono (1.2 ✦ G69) ----------
+// Voce di Poppy, musica ed effetti. Tutto facoltativo: se l'audio non parte, il gioco va avanti uguale.
+// I sottotitoli restano sempre: la voce legge solo i fumetti che sono già sullo schermo.
+// Si usa la Web Audio API: sull'iPhone rispetta il tasto del silenzioso.
+const SUONO = (() => {
+  const A = {"base": "audio/", "voce": {"Ahó, benvenuto! Io so' Poppy, e 'sta storia te la racconto io.": "benvenuto1", "Ogni carta tua è 'n ricordo. O lo vivi, o lo paghi. Tutt'e due nun se po'.": "benvenuto2", "Ogni turno peschi 'na carta (ar primo no). Poi, se vòi, sbiadisci 'n ricordo: lo metti nella Memoria, te dà subbito 1 Luce, e poi 1 a ogni turno.": "regole1", "Co' la Luce giochi le carte sui luoghi. Le metti coperte, poi se scoprono tutte insieme.": "regole2", "Dopo 7 turni se conta la Forza. Chi se pija 2 luoghi su 3, ha vinto.": "regole3", "All'inizio conviene sbiadì, ché la Luce serve. Verso la fine, però, tiette strette le carte: 'n ricordo vissuto vale de più.": "regole4", "La Magia Oscura è forte forte, ma te brucia i ricordi. Pensace bene, eh.": "regole5", "Er famiglio tuo c'ha 'n potere sempre acceso, e 'n Legame che usi 'na vorta sola. Tièllo da parte pe' quanno serve.": "regole6", "Ammazza, che partita! Hai vinto, e guarda quanti colori te so' rimasti.": "vittoria1", "Vittoria! Certo, quarche ricordo l'hai dato via... ma ne valeva 'a pena, no?": "vittoria2", "Nun te buttà giù. Pure le streghe grandi hanno perso, ar principio.": "sconfitta1", "Stavolta è annata male. Riprova: i ricordi novi se vivono giocanno.": "sconfitta2", "Pari e patta! Mo' tocca rigiocalla, eh.": "pareggio1", "Pe' giocà serve Luce. Premi «Sbiadisci»: er ricordo perde i colori, ma te dà Luce.": "guida01", "Ahó! Ogni carta è 'n ricordo. Tocca «Piccola pioggia».": "guida02", "Mo' tocca la Costa, quella che brilla: ce metti i Draghetti.": "guida03", "Hai visto? Ha perso i colori, ma mo' c'hai 1 Luce. Tocca i «Draghetti d'Acqua».": "guida04", "Bravo! Premi «Fine turno»: le carte se scoprono tutte insieme.": "guida05", "Questa c'ha la «L»: è 'n Lascito. Quanno la sbiadisci, fa quarcosa. Premi «Sbiadisci».": "guida06", "Hai pescato lo Strider: costa 2, ma c'hai solo 1 Luce. Tocca «Muschio che fiorisce» pe' sbiadillo.": "guida07", "Tocca la Costa.": "guida08", "Er Lascito ha dato +2 ai Draghetti tua! Mo' c'hai 2 Luce: gioca lo Strider.": "guida09", "Fine turno! Guarda chi è più forte alla Costa.": "guida10", "Ultimo turno! 'N ricordo vissuto vale più de uno pagato: gioca tutte le carte che poi.": "guida12", "Premi «Fine turno» e guarda chi se pija la Costa.": "guida13", "Ahó! Prima sbiadisci 'na carta pe' avé Luce, poi metti le carte sui luoghi. Vince chi se pija 2 luoghi su 3.": "consiglio1", "Guarda li numeri dei luoghi: metti le carte 'ndo stai a perde de poco, no 'ndo hai già vinto.": "consiglio3", "Semo quasi alla fine! 'N ricordo vissuto vale de più: gioca tutto quello che poi.": "consiglio6", "Ahó, mica l'hai buttato! 'Sto ricordo resta tuo, ne la Memoria: solo che mo' nun c'ha più li colori. E te dà 1 Luce a ogni turno.": "sbiadire", "Ahó, la Magia Oscura t'ha bruciato 'n ricordo: quello nun torna più, manco senza colori. Da mo' c'hai 1 Luce de meno a ogni turno.": "bruciato", "Ogni strega c'ha er suo famiglio. Scejine uno: te porti a casa tutte le carte der suo mazzo. La Leggendaria? Quella te la guadagni, in fonno ar sentiero.": "famiglio", "Ammazza! La Costa è tua. Hai capito er segreto: 'n ricordo o lo vivi, o lo paghi.": "guida-vinta", "Nun fa niente: mo' sai come se gioca.": "guida-persa", "Tre de fila, eh? Capita pure a li mejo. Vòi provà ar Gentile pe' 'n po'? Poi ritorni su quanno te pare.": "scendi-gentile", "Tre de fila, eh? Capita pure a li mejo. Vòi provà ar Medio pe' 'n po'? Poi ritorni su quanno te pare.": "scendi-medio", "Tre de fila, eh? Capita pure a li mejo. Vòi provà ar Normale pe' 'n po'? Poi ritorni su quanno te pare.": "scendi-normale", "Tre de fila, eh? Capita pure a li mejo. Vòi provà ar Facile pe' 'n po'? Poi ritorni su quanno te pare.": "scendi-facile"}, "effetti": ["brucia", "bustina", "carta-gioca", "carta-rara", "carta-tocca", "fine-turno", "legame", "luogo-perso", "luogo-vinto", "sbiadisci", "sconfitta", "scopri", "vittoria"], "musiche": ["casa", "tavolo"]} || { base: 'audio/', voce: {}, effetti: [], musiche: [] };
+  const CHIAVE_S = 'prezzo-ricordi-v1-audio';
+  const VOL_EFF = { 'carta-tocca': .55, 'carta-gioca': .7, 'scopri': .6, 'fine-turno': .5, 'luogo-vinto': .6, 'luogo-perso': .55, 'sbiadisci': .7, 'brucia': .7, 'legame': .7, 'bustina': .7, 'carta-rara': .75, 'vittoria': .8, 'sconfitta': .75 };
+  let imp = { muto: false, voce: 1, musica: .5, effetti: .8 };
+  try { Object.assign(imp, JSON.parse(localStorage.getItem(CHIAVE_S) || '{}')); } catch (e) {}
+  let ctx = null, gV, gM, gE, gTot, buf = {}, voceOra = null, codaV = [], musOra = null, musVoluta = null, visti = new Set(), detti = new Map();
+  const salvaImp = () => { try { localStorage.setItem(CHIAVE_S, JSON.stringify(imp)); } catch (e) {} };
+  // l'audio parte solo dopo il primo tocco (regola dei browser)
+  function avvia(){
+    if (ctx) { if (ctx.state === 'suspended' && !document.hidden) ctx.resume().catch(() => {}); return true; }
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
+      ctx = new AC();
+      gTot = ctx.createGain(); gTot.connect(ctx.destination);
+      gV = ctx.createGain(); gM = ctx.createGain(); gE = ctx.createGain();
+      [gV, gM, gE].forEach(g => g.connect(gTot));
+      volumi();
+      if (musVoluta) musica(musVoluta);
+      return true;
+    } catch (e) { ctx = null; return false; }
+  }
+  function volumi(){
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    try {
+      gTot.gain.setTargetAtTime(imp.muto ? 0 : 1, t, .05);
+      gV.gain.setTargetAtTime(imp.voce, t, .05);
+      gE.gain.setTargetAtTime(imp.effetti, t, .05);
+      gM.gain.setTargetAtTime(imp.musica * .35 * (voceOra ? .5 : 1), t, .3);
+    } catch (e) {}
+  }
+  // carica un file solo quando serve; se manca (niente rete, niente file) resta in silenzio
+  // aperta come file dal disco i browser non danno i suoni: si gioca in silenzio; dopo 3 file mancanti non si cerca più
+  let mancati = 0;
+  const senzaFile = () => { try { return location.protocol === 'file:' || mancati >= 3; } catch (e) { return true; } };
+  function prendi(nome){
+    if (senzaFile()) return Promise.resolve(null);
+    if (!buf[nome]) buf[nome] = fetch(A.base + nome).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+      .then(b => new Promise((ok, no) => ctx.decodeAudioData(b, ok, no))).catch(() => { mancati++; delete buf[nome]; return null; });
+    return buf[nome];
+  }
+  function suona(nome, uscita, vol, giro){
+    if (!ctx || imp.muto) return Promise.resolve(null);
+    return prendi(nome).then(b => {
+      if (!b || !ctx) return null;
+      const s = ctx.createBufferSource(), g = ctx.createGain();
+      s.buffer = b; s.loop = !!giro; g.gain.value = vol == null ? 1 : vol;
+      s.connect(g); g.connect(uscita); s.start();
+      return { s, g };
+    }).catch(() => null);
+  }
+  function effetto(nome){ try { if (avvia() && A.effetti.includes(nome)) suona('effetti/' + nome + '.mp3', gE, VOL_EFF[nome]); } catch (e) {} }
+  // musica: «casa» nei menu, «tavolo» in partita; passa da una all'altra sfumando
+  function musica(nome){
+    musVoluta = nome;
+    if (!ctx || imp.muto || !A.musiche.includes(nome)) return;
+    if (musOra && musOra.nome === nome) return;
+    const vecchia = musOra; musOra = { nome, p: null };
+    if (vecchia && vecchia.p) vecchia.p.then(x => { if (x) { try { x.g.gain.setTargetAtTime(0, ctx.currentTime, .4); x.s.stop(ctx.currentTime + 2); } catch (e) {} } });
+    const mia = musOra;
+    mia.p = suona('musica/' + nome + '.mp3', gM, 0, true).then(x => {
+      if (x) { try { x.g.gain.setTargetAtTime(1, ctx.currentTime, .8); } catch (e) {} }
+      if (musOra !== mia && x) { try { x.s.stop(); } catch (e) {} }
+      return x;
+    });
+  }
+  function fermaMusica(){ if (musOra && musOra.p) musOra.p.then(x => { if (x) try { x.s.stop(); } catch (e) {} }); musOra = null; }
+  // voce: un fumetto nuovo di Poppy → la sua frase; se il fumetto sparisce, la voce si ferma
+  function chiave(t){
+    t = (t || '').trim();
+    if (A.voce[t]) return A.voce[t];
+    for (const k in A.voce) if (k.length > 40 && t.startsWith(k)) return A.voce[k];
+    return null;
+  }
+  function fermaVoce(){ if (voceOra) { try { voceOra.x && voceOra.x.s.stop(); } catch (e) {} voceOra = null; volumi(); } }
+  function prossima(){
+    if (voceOra || !codaV.length || !ctx || imp.muto) return;
+    const v = codaV.shift(); voceOra = { id: v.id, testo: v.testo, x: null }; volumi();
+    const mia = voceOra;
+    suona('voce/' + v.id + '.mp3', gV, 1).then(x => {
+      if (voceOra !== mia) { if (x) try { x.s.stop(); } catch (e) {} return; }
+      if (!x) { voceOra = null; volumi(); return prossima(); }
+      mia.x = x; x.s.onended = () => { if (voceOra === mia) { voceOra = null; volumi(); setTimeout(prossima, 250); } };
+    });
+  }
+  function guardaFumetti(){
+    try {
+      const ora = [...document.querySelectorAll('.fumetto, .ispettore.poppy > span:last-child')].map(e => e.textContent.trim()).filter(Boolean);
+      const set = new Set(ora);
+      codaV = codaV.filter(v => set.has(v.testo));
+      if (voceOra && !set.has(voceOra.testo)) fermaVoce();
+      const adesso = Date.now();
+      if (ctx && !imp.muto) ora.forEach(t => {
+        if (visti.has(t)) return;
+        const id = chiave(t); if (!id) return;
+        if (adesso - (detti.get(id) || 0) < 60000) return; // la stessa frase non si ripete entro un minuto
+        detti.set(id, adesso); codaV.push({ id, testo: t });
+      });
+      visti = set;
+      if (ctx) { avvia(); prossima(); }
+      // musica secondo lo schermo
+      musica(document.querySelector('.app.gioco') ? 'tavolo' : 'casa');
+    } catch (e) {}
+  }
+  let attesa = false;
+  try { new MutationObserver(() => { if (!attesa) { attesa = true; setTimeout(() => { attesa = false; guardaFumetti(); }, 60); } }).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
+  // primo tocco: accende l'audio e legge il fumetto già sullo schermo
+  const primo = () => { if (avvia()) { visti = new Set(); guardaFumetti(); } };
+  ['pointerdown', 'keydown', 'touchend'].forEach(ev => document.addEventListener(ev, primo, { capture: true, passive: true }));
+  // app in sottofondo: silenzio
+  document.addEventListener('visibilitychange', () => { try { if (!ctx) return; if (document.hidden) ctx.suspend(); else ctx.resume(); } catch (e) {} });
+  // bottone del suono: fisso nei menu, sul tavolo accanto al diario
+  const ico = () => imp.muto ? '🔇' : '🔊';
+  const eti = () => imp.muto ? 'Accendi l\'audio' : 'Togli l\'audio';
+  function cambiaMuto(){
+    imp.muto = !imp.muto; salvaImp();
+    if (imp.muto) { fermaVoce(); codaV = []; fermaMusica(); } else { avvia(); musica(musVoluta || 'casa'); }
+    volumi(); aggiornaBottoni();
+  }
+  function aggiornaBottoni(){ document.querySelectorAll('[data-suono]').forEach(b => { b.textContent = b.dataset.suono === 'lungo' ? ico() + ' ' + eti() : ico(); b.setAttribute('aria-label', eti()); b.title = eti(); b.classList.toggle('muto', imp.muto); b.setAttribute('aria-pressed', imp.muto ? 'true' : 'false'); }); }
+  try {
+    const f = document.createElement('button'); f.className = 'suono-b'; f.setAttribute('data-suono', ''); document.body.appendChild(f);
+    document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-suono]'); if (b) { e.preventDefault(); e.stopPropagation(); cambiaMuto(); } }, true);
+    aggiornaBottoni();
+  } catch (e) {}
+  function luoghiTenuti(){
+    try { if (!S || S.fine) return null; const l = S.giocatori[umani()[0]].lato; return S.luoghi.map((_, li) => M.luoghiAperti(S).includes(li) && M.totale(D, S, l, li, null).t > M.totale(D, S, 1 - l, li, null).t); } catch (e) { return null; }
+  }
+  function fineTurno(scoperte, prima, bruciato){
+    effetto('fine-turno');
+    if (S && S.fine) return;
+    const dopo = luoghiTenuti();
+    const pre = prima ? prima.filter(Boolean).length : 0, post = dopo ? dopo.filter(Boolean).length : 0;
+    setTimeout(() => {
+      if (scoperte) effetto('scopri');
+      setTimeout(() => { if (bruciato) effetto('brucia'); else if (post > pre) effetto('luogo-vinto'); else if (post < pre) effetto('luogo-perso'); }, scoperte ? 650 : 0);
+    }, 350);
+  }
+  function comandi(){
+    const r = (k, t) => `<label for="vol-${k}">${t}</label><input id="vol-${k}" type="range" min="0" max="100" step="5" value="${Math.round(imp[k] * 100)}" data-vol="${k}">`;
+    return `<div class="riquadro piccolo" style="margin-top:10px;color:var(--testo)"><b>Suoni.</b> La voce di Poppy legge i fumetti: le scritte restano sempre. Il gioco funziona anche senza audio.
+      <div class="suoni">${r('voce', 'Voce')}${r('musica', 'Musica')}${r('effetti', 'Effetti')}</div>
+      <button data-suono="lungo" style="margin-top:8px"></button>
+      <div style="margin-top:6px;opacity:.8">Voce di Poppy ed effetti: ElevenLabs. Musiche: «Magic Magical Music» e «Fairy Tale» di Ievgen Poltavskyi (HitsLab), da Pixabay.</div></div>`;
+  }
+  function legaComandi(v){
+    try {
+      v.querySelectorAll('[data-vol]').forEach(el => el.oninput = () => { imp[el.dataset.vol] = (+el.value) / 100; salvaImp(); avvia(); volumi(); if (el.dataset.vol === 'effetti') effetto('carta-tocca'); });
+      aggiornaBottoni();
+    } catch (e) {}
+  }
+  return {
+    effetto, luoghiTenuti, fineTurno, comandi, legaComandi,
+    bottone: () => `<button class="ico ${imp.muto ? 'muto' : ''}" data-suono aria-label="${eti()}" title="${eti()}" aria-pressed="${imp.muto}">${ico()}</button>`,
+    stato: () => ({ ctx: ctx ? ctx.state : null, muto: imp.muto, voce: voceOra ? voceOra.id : null, coda: codaV.map(v => v.id), musica: musOra ? musOra.nome : null, imp: Object.assign({}, imp) })
+  };
+})();
+window.SUONO_STATO = () => SUONO.stato();
 
 disegna();
 })();

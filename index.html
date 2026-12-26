@@ -42,7 +42,9 @@ button.sel{border-color:var(--luce);box-shadow:0 0 0 1px var(--luce) inset,0 0 1
 h1,h2,h3,.titolo{font-family:var(--tit);font-weight:700;letter-spacing:.005em;margin:0}
 h2{font-size:24px}h3{font-size:19px;margin-top:14px}
 p{margin:.5em 0}
-.app{max-width:600px;margin:0 auto;padding:8px 8px calc(14px + env(safe-area-inset-bottom))}
+.app{max-width:600px;margin:0 auto;padding:calc(8px + env(safe-area-inset-top,0px)) 8px calc(14px + env(safe-area-inset-bottom))}
+/* 1.4: sotto l'orologio del telefono non passa mai il testo che scorre */
+body::after{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:#17122bf2;z-index:39;pointer-events:none}
 .piccolo{font-size:12.5px;color:var(--tenue)}
 .sapore{font-family:var(--tit);font-style:italic;color:#d7c9ef;margin-top:8px;font-size:15px;line-height:1.45}
 .riquadro{background:#ffffff08;border:1px solid var(--bordo);border-radius:16px;padding:12px}
@@ -148,14 +150,17 @@ p{margin:.5em 0}
 .mazzo-n{font-size:11px;color:var(--tenue);text-align:center;line-height:1.15;flex:0 0 auto}
 .mazzo-n b{display:block;font-size:16px;color:var(--testo)}
 
-.ispettore{margin-top:8px;height:60px;overflow:hidden;border-radius:14px;padding:6px 8px 6px 10px;background:linear-gradient(180deg,#ffffff0d,#ffffff05);border:1px solid var(--bordo);display:flex;gap:10px;align-items:center}
+.ispettore{margin-top:8px;height:5.2em;overflow:hidden;border-radius:14px;padding:4px 8px 4px 10px;background:linear-gradient(180deg,#ffffff0d,#ffffff05);border:1px solid var(--bordo);display:flex;gap:10px;align-items:center}
 .ispettore .testi{flex:1 1 auto;min-width:0}
 .ispettore .nome{font-family:var(--tit);font-weight:700;font-size:15px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ispettore .tipo{font-size:11.5px;color:var(--tenue)}
 .ispettore .testo{font-size:12px;line-height:1.25;margin-top:1px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .ispettore.legame{border-color:var(--oscura)}
-.ispettore .bottoni{display:flex;flex-direction:column;gap:4px;flex:0 0 auto}
-.ispettore .bottoni button{padding:3px 10px;font-size:12.5px;height:23px;line-height:1}
+/* 1.4: bottoni affiancati e alti da pollice; la carta scelta si alza senza coprirli */
+.ispettore .bottoni{display:flex;gap:10px;flex:0 0 auto}
+.ispettore .bottoni button{padding:0 10px;font-size:13px;height:44px;line-height:1.1;white-space:nowrap}
+.ispettore .bottoni .evidenzia{outline-offset:1px}
+.ispettore .nota{font-size:11.5px;line-height:1.15;font-weight:700;color:var(--tenue);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ispettore .nota.si{color:var(--luce)}
 .ispettore.vuoto{color:var(--tenue);font-size:13px;line-height:1.3}
 .ispettore.poppy{background:var(--avorio);color:#2e2619;font-size:12.5px;line-height:1.25;border-color:#e9b72e;padding:4px 8px}
 .ispettore.poppy .av{flex:0 0 28px;height:28px;border-radius:50%;background:conic-gradient(from 20deg,#1f8fb0,#2ec48b,#8a4fd0,#e9b72e,#1f8fb0);display:grid;place-items:center;color:#fff;font-size:14px}
@@ -169,7 +174,7 @@ p{margin:.5em 0}
 .mano .c .nome,
 .mano-f .c .nome{position:absolute;left:0;right:0;bottom:0;padding:16px 4px 6px;border-radius:0 0 8px 8px;background:linear-gradient(180deg,transparent,#0d0918f2 55%);font-family:var(--tit);font-weight:700;font-size:12.5px;line-height:1.1;text-align:center;color:#fff}
 .mano .c.sel,
-.mano-f .c.sel{transform:translateY(-12px) scale(1.06);z-index:5;box-shadow:0 0 0 2px var(--luce),0 0 26px -2px var(--luce)}
+.mano-f .c.sel{transform:translateY(-6px) scale(1.04);z-index:5;box-shadow:0 0 0 2px var(--luce),0 0 26px -2px var(--luce)}
 .mano .c.nonpuoi,
 .mano-f .c.nonpuoi{filter:saturate(.55) brightness(.72)}
 .mano .c.nonpuoi .costo,
@@ -198,6 +203,9 @@ p{margin:.5em 0}
 @media(min-width:700px){.velo{align-items:center}.modale{border-radius:22px;border-bottom:1px solid var(--bordo)}}
 @keyframes appare{from{opacity:0}}@keyframes sale{from{transform:translateY(40px);opacity:.4}}
 .modale .azioni{margin-top:14px}
+.avatar,.ispettore.poppy .av{position:relative}.avatar i.arte,.av i.arte{position:absolute;inset:0;border-radius:50%;background-position:center;box-shadow:0 0 0 1.5px #e9b72e}
+.voci{display:flex;flex-direction:column;gap:8px;margin-top:12px}.voci button{padding:13px 14px;text-align:left;font-weight:700}.voci button span{display:block;font-size:12.5px;font-weight:400;color:var(--tenue);margin-top:1px}
+.imp-testa{display:flex;gap:12px;align-items:center}.imp-testa .arte{width:56px;height:56px;border-radius:14px;flex:none}
 .poppy{display:flex;gap:10px;align-items:flex-start;margin:8px 0}
 .poppy .avatar{flex:0 0 42px;height:42px;border-radius:50%;background:conic-gradient(from 20deg,#1f8fb0,#2ec48b,#8a4fd0,#e9b72e,#1f8fb0);display:grid;place-items:center;color:#fff;font-size:19px;box-shadow:0 0 14px -2px #2ec48b88}
 .poppy .fumetto{background:var(--avorio);color:#2e2619;border-radius:4px 14px 14px 14px;padding:8px 11px;font-size:14.5px;line-height:1.4}
@@ -240,6 +248,7 @@ p{margin:.5em 0}
 .mazzo-t{padding:0;overflow:hidden;text-align:left;border-radius:16px;background:#ffffff08}
 .mazzo-t .arte{height:92px;background-position:center 30%}
 .mazzo-t .info{padding:8px 10px 10px}
+div.mazzo-t{display:flex;flex-direction:column}div.mazzo-t .info{flex:1;display:flex;flex-direction:column}
 .mazzo-t b{font-family:var(--tit);font-size:16px;display:block}
 .mazzo-t .forme{display:flex;gap:5px;margin:3px 0 4px;flex-wrap:wrap}
 .mazzo-t .forme i{font-style:normal;font-size:11px;padding:1px 7px;border-radius:999px;border:1px solid var(--fc);color:var(--fc)}
@@ -255,7 +264,7 @@ p{margin:.5em 0}
 @media (prefers-reduced-motion:reduce){.barra [data-a="legame"].richiamo{outline:2px solid var(--luce)}}
 .riquadro.apre{border-color:var(--luce);box-shadow:0 0 22px -8px var(--luce)}
 .inizia{font-size:19px;padding:15px}
-.secondari{display:flex;gap:8px}.secondari button{flex:1;min-width:0;overflow-wrap:anywhere}
+.secondari{display:flex;gap:8px}.secondari button{flex:1;min-width:0;overflow-wrap:break-word}.secondari.stretti{margin-top:auto!important;padding-top:8px}.secondari.stretti button{padding:0 4px;height:44px;font-size:14px;white-space:nowrap;overflow-wrap:normal}@media (max-width:340px){.secondari.stretti button{padding-left:3px;padding-right:3px;font-size:13px}}
 /* 0.8: mazzi personali ed editor */
 .mazzo-t.mio .arte{height:56px}
 .mazzo-t.nuovo-m{display:flex;align-items:center;justify-content:center;min-height:120px;border-style:dashed;color:var(--luce);font-weight:700;text-align:center;padding:10px}
@@ -299,7 +308,11 @@ p{margin:.5em 0}
 .tappa .ic{display:block;font-size:17px;margin-bottom:2px}
 .tappa.fatta{opacity:.45}.tappa.prossima{border-color:var(--luce);box-shadow:0 0 0 1px var(--luce) inset}
 .tappa.legg{border-color:#d9a8ff}
-.griglia-col{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.griglia-col{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));grid-auto-rows:1fr;gap:16px 10px}
+/* 1.4: carte tutte della stessa misura; il testo lungo si legge toccando la carta */
+.griglia-col>div{display:flex}.griglia-col .cg,.album>.cg{width:100%}.griglia-col .cg .arte,.album>.cg .arte{flex:none}
+.griglia-col .cg .testo,.album>.cg .testo{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.album{grid-auto-rows:1fr}
 .premio{display:flex;flex-direction:column;gap:6px}
 .premio .riga-p{display:flex;gap:8px;align-items:center}
 .premio .riga-p .ic{font-size:18px;width:26px;text-align:center;flex:none}
@@ -314,7 +327,7 @@ p{margin:.5em 0}
 .codice{width:100%;box-sizing:border-box;min-height:80px;font:13px/1.3 monospace;color:var(--testo);background:#ffffff10;border:1px solid var(--bordo);border-radius:10px;padding:8px}
 
 /* passa e fine */
-.passa{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:var(--notte)}
+.passa{position:fixed;inset:0;z-index:38;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:var(--notte)}
 .passa .dorso{width:150px;aspect-ratio:5/7;border-radius:14px;border:2px solid #d9ceb8;box-shadow:0 0 40px -10px var(--luce)}
 .esito{text-align:center;padding-top:10px}
 .esito h1{font-size:40px;color:#fff;text-shadow:0 0 28px var(--luce);animation:dai2 .7s cubic-bezier(.3,.7,.2,1) both}
@@ -379,12 +392,15 @@ p{margin:.5em 0}
 .memo.meta.sopra{outline-style:solid;box-shadow:0 0 30px 4px #e9e4f266}
 .suggerimento{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom));z-index:71;pointer-events:none;background:#120e22e6;border:1px solid var(--bordo);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;white-space:nowrap}
 /* casa e barra delle sezioni (G63) */
-.suono-b{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);right:8px;z-index:40;width:40px;height:40px;border-radius:50%;padding:0;display:grid;place-items:center;font-size:18px;line-height:1;background:#0d1040cc;border:1px solid var(--bordo);color:var(--testo)}
+.suono-b,.ingra-b{position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);right:max(8px,calc(50% - 292px));z-index:14;width:44px;height:44px;border-radius:50%;padding:0;display:grid;place-items:center;font-size:18px;line-height:1;background:#0d1040cc;border:1px solid var(--bordo);color:var(--testo)}
+.ingra-b{right:auto;left:max(8px,calc(50% - 292px))}.ingra-b svg{width:22px;height:22px}
 .app.gioco ~ .suono-b{display:none}
+.menu>.esito:first-child{padding-left:50px;padding-right:50px}@media(max-width:480px){.menu>.esito:first-child h1{font-size:30px;line-height:1.15}}.menu>h2.titolo:first-child,.editor>.testa.col-t{padding-right:54px;min-height:44px}.menu>h2.titolo:first-child{line-height:44px}
+.app.ed-aperto ~ .suono-b{display:none}
 .suono-b.muto,.testa .ico.muto{opacity:.65}
 .suoni{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;margin-top:6px}
 .suoni input[type=range]{width:100%;accent-color:var(--luce)}
-.app.casa{padding-bottom:calc(160px + env(safe-area-inset-bottom))}
+.app.casa{padding-bottom:calc(var(--h-gioca,104px) + 88px + env(safe-area-inset-bottom))}
 .app.con-tab{padding-bottom:calc(90px + env(safe-area-inset-bottom))}
 .app.casa .mazzo-t:not(.mio) span.piccolo{display:none}
 .casa-eroe{display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:8px}
@@ -394,10 +410,11 @@ p{margin:.5em 0}
 .casa-sentiero{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:16px;background:#ffffff08;border:1px solid var(--bordo);text-align:left;width:100%}
 .casa-sentiero .testi{flex:1;min-width:0}.casa-sentiero .riga1{display:flex;justify-content:space-between;font-size:13px;gap:8px}
 .casa-sentiero .meta-c{flex:none;width:44px;height:62px;border-radius:6px;border:2px solid var(--luce);filter:saturate(.35) brightness(.85)}
-.gioca-fisso{position:fixed;left:0;right:0;bottom:calc(74px + env(safe-area-inset-bottom));z-index:15;padding:8px 12px 10px;background:linear-gradient(180deg,transparent,#120e22f0 30%)}
+.gioca-fisso{position:fixed;left:0;right:0;bottom:calc(74px + env(safe-area-inset-bottom));z-index:15;padding:8px 12px 10px;background:linear-gradient(180deg,transparent,#120e22f0 30%);pointer-events:none}
+.gioca-fisso button{pointer-events:auto}
 .gioca-fisso button{display:flex;flex-direction:column;align-items:center;gap:3px;width:100%;max-width:576px;margin:0 auto;padding:12px;border-radius:20px}
 .gioca-fisso button b{font-family:var(--tit);font-size:24px;line-height:1}
-.gioca-fisso button small{font-size:13px;font-weight:700}
+.gioca-fisso button small{font-size:13px;font-weight:700;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .barra-tab{position:fixed;left:0;right:0;bottom:0;z-index:16;height:calc(70px + env(safe-area-inset-bottom));padding:6px 6px env(safe-area-inset-bottom);background:#0e0b1bf5;border-top:1px solid #2f2656;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
 .barra-tab button{border:0;background:none;border-radius:12px;padding:4px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11.5px;font-weight:700;color:var(--tenue)}
 .barra-tab button.attiva{color:var(--luce)}
@@ -407,11 +424,11 @@ p{margin:.5em 0}
   .t-mano .mano{padding:12px 4px 4px;min-height:112px}
   .t-mano .mano .c{width:72px;height:100px}
   .t-mano .mano .c .nome{font-size:11px;padding-top:12px}
-  .t-isp .ispettore{height:52px;margin-top:4px}
+  .t-isp .ispettore{height:3.75em;margin-top:4px}.t-isp .ispettore:not(.vuoto) .testo{-webkit-line-clamp:1}
   .casa-eroe .ritratto{width:120px;height:120px}
   .testa .ico{width:40px;height:40px}
 }
-@media (max-width:380px){.testa .avv{font-size:11px;padding-right:6px}.testa .avv b{font-size:12px}}
+@media (max-width:400px){.testa{gap:5px}.testa .sx{gap:4px}.testa .ico{width:40px}.testa .avv{font-size:11px;padding-right:6px;gap:4px;min-width:0}.testa .avv b{font-size:12px}.turno{font-size:15px}}
 @media (min-width:900px) and (min-height:600px){
   .tavolo{max-width:1400px;display:grid;grid-template-columns:250px minmax(0,1fr) 250px;grid-template-rows:auto auto minmax(0,1fr) auto;column-gap:18px}
   .t-testa{grid-column:2;grid-row:1}.t-guida{grid-column:2;grid-row:2}.t-luoghi{grid-column:2;grid-row:3}.t-mano{grid-column:2;grid-row:4}
@@ -447,7 +464,7 @@ p{margin:.5em 0}
 <body>
 <div class="app" id="app"></div>
 <script type="application/json" id="dati">{
- "versione": "prototipo 1.3 — 9/12/2026, anche in inglese",
+ "versione": "Versione 1.4",
  "forme": {
   "elementale": {
    "nome": "Elementale",
@@ -2368,7 +2385,7 @@ p{margin:.5em 0}
  }
 }</script>
 <script type="application/json" id="dati-en">{
- "versione": "prototype 1.3 — 9/12/2026, the English version",
+ "versione": "Version 1.4",
  "forme": {
   "elementale": {
    "nome": "Elemental",
@@ -4275,7 +4292,7 @@ p{margin:.5em 0}
  },
  "lingua": "en"
 }</script>
-<script type="application/json" id="immagini">{"A01": "A01.webp", "A02": "A02.webp", "A03": "A03.webp", "A04": "A04.webp", "A05": "A05.webp", "A06": "A06.webp", "A07": "A07.webp", "A08": "A08.webp", "A09": "A09.webp", "A10": "A10.webp", "A11": "A11.webp", "A12": "A12.webp", "A13": "A13.webp", "A14": "A14.webp", "B01": "B01.webp", "B02": "B02.webp", "B03": "B03.webp", "B04": "B04.webp", "B05": "B05.webp", "B06": "B06.webp", "B07": "B07.webp", "B08": "B08.webp", "B09": "B09.webp", "B10": "B10.webp", "B11": "B11.webp", "B12": "B12.webp", "B13": "B13.webp", "B14": "B14.webp", "M01": "M01.webp", "M02": "M02.webp", "M03": "M03.webp", "M04": "M04.webp", "M05": "M05.webp", "M06": "M06.webp", "M07": "M07.webp", "N01": "N01.webp", "S01": "S01.webp", "S02": "S02.webp", "S03": "S03.webp", "S04": "S04.webp", "S05": "S05.webp", "S06": "S06.webp", "S07": "S07.webp", "V01": "V01.webp", "V02": "V02.webp", "V03": "V03.webp", "V04": "V04.webp", "V05": "V05.webp", "V06": "V06.webp", "V07": "V07.webp", "dorso": "dorso.webp", "fam-gomitolo": "fam-gomitolo.webp", "fam-lumaca": "fam-lumaca.webp", "fam-pesce": "fam-pesce.webp", "fam-riccio": "fam-riccio.webp", "luogo-contrade": "luogo-contrade.webp", "luogo-costa": "luogo-costa.webp", "luogo-foglialuna": "luogo-foglialuna.webp", "luogo-fontane": "luogo-fontane.webp", "luogo-sotterranea": "luogo-sotterranea.webp", "luogo-squarcio": "luogo-squarcio.webp", "luogo-statue": "luogo-statue.webp"}</script>
+<script type="application/json" id="immagini">{"A01": "A01.webp", "A02": "A02.webp", "A03": "A03.webp", "A04": "A04.webp", "A05": "A05.webp", "A06": "A06.webp", "A07": "A07.webp", "A08": "A08.webp", "A09": "A09.webp", "A10": "A10.webp", "A11": "A11.webp", "A12": "A12.webp", "A13": "A13.webp", "A14": "A14.webp", "B01": "B01.webp", "B02": "B02.webp", "B03": "B03.webp", "B04": "B04.webp", "B05": "B05.webp", "B06": "B06.webp", "B07": "B07.webp", "B08": "B08.webp", "B09": "B09.webp", "B10": "B10.webp", "B11": "B11.webp", "B12": "B12.webp", "B13": "B13.webp", "B14": "B14.webp", "M01": "M01.webp", "M02": "M02.webp", "M03": "M03.webp", "M04": "M04.webp", "M05": "M05.webp", "M06": "M06.webp", "M07": "M07.webp", "N01": "N01.webp", "S01": "S01.webp", "S02": "S02.webp", "S03": "S03.webp", "S04": "S04.webp", "S05": "S05.webp", "S06": "S06.webp", "S07": "S07.webp", "V01": "V01.webp", "V02": "V02.webp", "V03": "V03.webp", "V04": "V04.webp", "V05": "V05.webp", "V06": "V06.webp", "V07": "V07.webp", "dorso": "dorso.webp", "fam-gomitolo": "fam-gomitolo.webp", "fam-lumaca": "fam-lumaca.webp", "fam-pesce": "fam-pesce.webp", "fam-riccio": "fam-riccio.webp", "luogo-contrade": "luogo-contrade.webp", "luogo-costa": "luogo-costa.webp", "luogo-foglialuna": "luogo-foglialuna.webp", "luogo-fontane": "luogo-fontane.webp", "luogo-sotterranea": "luogo-sotterranea.webp", "luogo-squarcio": "luogo-squarcio.webp", "luogo-statue": "luogo-statue.webp", "poppy": "poppy.webp"}</script>
 <script>// Motore di «Il prezzo dei ricordi» — prototipo 0.9
 // 0.8 (C20): famigli e luoghi sono scritti nei dati (campi «mod», «poteri», «legameEffetti»), non più nel codice.
 // Puro: niente DOM. Funziona nel browser e in Node (per test e simulazioni).
@@ -5269,6 +5286,8 @@ let IMG = {}; try { IMG = JSON.parse(document.getElementById('immagini').textCon
 try { const st = document.createElement('style'); st.textContent = Object.keys(IMG).map(k => `.ar-${k}{background-image:url(${IMG[k]})}`).join('\n'); document.head.appendChild(st); } catch (e) {}
 const ha = id => !!IMG[id];
 const arte = (id, extra) => `<div class="arte ${ha(id) ? 'ar-' + id : 'senza-arte'} ${extra || ''}"></div>`;
+// 1.4: nei fumetti c'è Poppy, la stessa dell'icona
+const AVATAR = (c, t) => `<${t} class="${c}" aria-hidden="true">${ha('poppy') ? '<i class="arte ar-poppy"></i>' : '✶'}</${t}>`;
 const M = window.Motore;
 const CHIAVE = 'prezzo-ricordi-v1';
 const app = document.getElementById('app');
@@ -5292,7 +5311,8 @@ function mazzoScelto(id){
 // 0.9 ✦: collezione (regole in collezione.js)
 const K = window.Collezione;
 let COL = null;
-function col(){ if (COL) return COL; try { const x = JSON.parse(localStorage.getItem(CHIAVE + '-collezione') || 'null'); if (x && x.v) COL = x; } catch(e){} return COL; }
+const PROVA = (() => { try { return /[?&#]prova\b/.test(location.search + location.hash); } catch (e) { return false; } })();
+function col(){ if (COL) return COL; try { const x = JSON.parse(localStorage.getItem(CHIAVE + '-collezione') || 'null'); if (x && x.v) { COL = x; if (COL.prova && !PROVA) COL.prova = false; } } catch(e){} return COL; }
 function salvaCol(C){ COL = C; try { localStorage.setItem(CHIAVE + '-collezione', JSON.stringify(C)); return true; } catch(e){ return false; } }
 function oggi(){ const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 function vivida(cid){ const C = col(); return C && C.vivide && C.vivide[cid] ? 'vivida' : ''; }
@@ -5358,6 +5378,10 @@ function banner(testo, sotto){
   document.body.appendChild(b); setTimeout(() => b.remove(), 1600);
 }
 
+// 1.4: il fondo della Casa lascia sempre libero lo spazio del bottone «Gioca», anche con i caratteri grandi del telefono
+function misuraGioca(){ try { const g = app.querySelector('.gioca-fisso'); if (g) app.style.setProperty('--h-gioca', Math.ceil(g.getBoundingClientRect().height) + 'px'); } catch (e) {} }
+try { window.addEventListener('resize', misuraGioca); if (document.fonts && document.fonts.ready) document.fonts.ready.then(misuraGioca); } catch (e) {}
+
 // ---------- menu ----------
 function menu(){
   const salvata = carica();
@@ -5370,15 +5394,15 @@ function menu(){
   modoApp('casa');
   const fid = famDelMazzo(U.scelte.mazzo), fd0 = fam(fid) || D.famigli[0], C0 = col();
   const T0 = C0 ? K.tappe(D, fd0.id) : [], k0 = C0 ? (C0.tappa[fd0.id] || 0) : 0, prossima = T0[k0];
-  const nomeModo = EN ? { 'sfida-ai': 'Challenge the Computer', 'sfida-2': 'Challenge a Friend', 'insieme-1': 'Together vs the Threat', 'insieme-2': 'Together for Two' }[U.scelte.modo] : { 'sfida-ai': 'Sfida il computer', 'sfida-2': 'Sfida un amico', 'insieme-1': 'Contro la Minaccia', 'insieme-2': 'Contro la Minaccia in due' }[U.scelte.modo];
+  // 1.4: nomi corti, così la scelta sta in una riga anche sui telefoni stretti
+  const nomeModo = { 'sfida-ai': 'Computer', 'sfida-2': L('Un amico', 'A friend'), 'insieme-1': L('Minaccia', 'Threat'), 'insieme-2': L('Minaccia in due', 'Threat for two') }[U.scelte.modo];
   const livTesto = U.scelte.modo === 'sfida-ai' ? NOME_LIV[livelloAI()] : U.scelte.modo.startsWith('insieme') ? NOME_LIV[U.scelte.difficolta] : '';
   const riass = [nomeModo, nomeMazzo(U.scelte.mazzo), livTesto].filter(Boolean).join(' · ');
-  app.innerHTML = `<div class="menu">
+  app.innerHTML = `<div class="menu"><button class="ingra-b" data-a="impostazioni" aria-label="${L('Impostazioni', 'Settings')}">${ICONE.ingranaggio}</button>
     <div class="casa-eroe ${fcls(fd0.forma)}">
       ${arte('fam-' + fd0.id, 'ritratto')}
       <h1>${L('Il prezzo dei ricordi', 'The Price of Memories')}</h1>
       <p class="sotto">${L('Ogni carta è un ricordo: o lo vivi, o lo paghi.', 'Every card is a memory: you either live it, or you pay with it.')}</p>
-      <div class="versione">${esc(D.versione)}</div>
     </div>
     ${C0 && prossima ? `<button class="casa-sentiero" data-a="vedi-sentiero-casa"><div class="testi"><div class="riga1"><b>${EN ? esc(nomeFam(fd0.id)) + ' Path' : 'Sentiero ' + artFam(fd0.id, 'di')}</b><span class="piccolo">${L('tappa', 'step')} ${k0 + 1} ${L('di', 'of')} ${T0.length}</span></div>
       <div class="avanza" style="margin:6px 0 4px"><i style="width:${Math.round(100 * (C0.gocce[fd0.id] || 0) / D.collezione.goccePerTappa)}%"></i></div>
@@ -5414,6 +5438,8 @@ function menu(){
   app.querySelectorAll('[data-liv]').forEach(b => b.onclick = () => { if (b.dataset.liv === 'difficile' && !difficileAperto()) { modale(L(`<h2>Computer Difficile</h2><p>Si apre quando hai vinto ${VITTORIE_DIFFICILE} partite. Finora ne hai vinte ${serie().vinte}.</p>`, `<h2>Hard computer</h2><p>It opens once you've won ${VITTORIE_DIFFICILE} games. So far you've won ${serie().vinte}.</p>`)); return; } U.scelte.livello = b.dataset.liv; try { localStorage.setItem('prezzo-ricordi-v1-livello', U.scelte.livello); } catch(e){} menu(); });
   app.querySelectorAll('[data-pesca]').forEach(b => b.onclick = () => { U.scelte.pesca = +b.dataset.pesca; menu(); });
   app.querySelector('[data-a="inizia"]').onclick = inizia;
+  app.querySelector('[data-a="impostazioni"]').onclick = () => impostazioni();
+  misuraGioca();
   legaTab();
   const vs = app.querySelector('[data-a="vedi-sentiero-casa"]'); if (vs) vs.onclick = () => { U.schermo = 'collezione'; U.colTab = 'sentieri'; disegna(); };
   app.querySelector('[data-a="guida"]').onclick = iniziaGuida;
@@ -5454,7 +5480,7 @@ function cartePronte(m){ return Object.assign({}, m.carte || {}); }
 function mazziSchermo(){
   modoApp('con-tab');
   const pronti = D.mazzi.map(m => { const f = fam(m.famiglio); return `<div class="mazzo-t ${U.scelte.mazzo === m.id ? 'sel' : ''}">${arte('fam-' + f.id)}<div class="info"><b>${esc(m.nome)}</b><div class="forme">${m.forme.map(x => `<i class="${fcls(x)}">${forma(x).nome}</i>`).join('')}</div><span class="piccolo">${L('Famiglio', 'Familiar')}: ${esc(f.nome)}. ${esc(m.descrizione)}</span>
-    <div class="secondari" style="margin-top:8px"><button data-scegli="${m.id}" class="${U.scelte.mazzo === m.id ? 'oro' : ''}">${U.scelte.mazzo === m.id ? L('Scelto', 'Chosen') : L('Scegli', 'Choose')}</button><button data-carte="${m.id}">${L('Carte', 'Cards')}</button></div></div></div>`; }).join('');
+    <div class="secondari stretti" style="margin-top:8px"><button data-scegli="${m.id}" class="${U.scelte.mazzo === m.id ? 'oro' : ''}">${U.scelte.mazzo === m.id ? L('Scelto', 'Chosen') : L('Scegli', 'Choose')}</button><button data-carte="${m.id}">${L('Carte', 'Cards')}</button></div></div></div>`; }).join('');
   const miei = mieiMazzi().map((m, i) => { const f = fam(m.famiglio) || {}; const ok = M.controllaMazzo(D, m).ok, manca = col() ? K.mancanti(D, col(), m) : 0; return `<button class="mazzo-t mio" data-modm="${i}">${arte('fam-' + f.id)}<div class="info"><b>${esc(m.nome)}</b><span class="piccolo">${!ok ? L('Da finire', 'Unfinished') : manca ? L('Ti mancano ', 'Missing ') + manca + (manca === 1 ? L(' carta', ' card') : L(' carte', ' cards')) : L('Famiglio: ', 'Familiar: ') + esc(f.nome || '')} · ${L('tocca per modificarlo', 'tap to edit')}</span></div></button>`; }).join('');
   app.innerHTML = `<div class="menu"><h2 class="titolo">${L('Mazzi', 'Decks')}</h2>
     <div class="sezione"><div class="titolo">${L('I mazzi pronti', 'Ready-made decks')}</div><div class="mazzi">${pronti}</div></div>
@@ -5559,7 +5585,7 @@ function consiglioFamiglio(E){
   return `<p class="piccolo consiglio">${L('Carte ' + a[0] + ' nel mazzo', a[0] + ' cards in the deck')}: <b>${n}</b>${n < 9 ? L(' · il potere del famiglio lavora meglio con almeno 9', ' · the familiar\'s power works best with at least 9') : ''}</p>`;
 }
 function editor(){
-  modoApp('');
+  modoApp('ed-aperto');
   const E = U.ed, tot = totEd(), ch = M.controllaMazzo(D, E), forme = formeEd(), Cc = col();
   const manca = Cc ? K.mancanti(D, Cc, E) : 0;
   if (manca) { ch.ok = false; ch.errori.push(L('Ti mancano ', 'You\'re missing ') + manca + (manca === 1 ? L(' carta', ' card') : L(' carte', ' cards')) + L(' (o il famiglio): toglile, oppure trovale giocando.', ' (or the familiar): take them out, or find them by playing.')); }
@@ -5741,12 +5767,12 @@ function collezione(){
   }
   if (tab === 'imprese') corpo = D.collezione.imprese.map(im => { const [n, v] = K.impresaFatta(D, C, im.id), ok = n >= v; return `<div class="riga ${fcls(M.carta(D, im.vivida).forma)}" style="grid-template-columns:44px 1fr"><span style="font-size:${ok ? 20 : 14}px;text-align:center;font-weight:700">${ok ? '✓' : n + '/' + v}</span><div class="info"><b>${esc(im.testo)}${v > 1 ? ` <span class="piccolo">(${L('in', 'in')} ${v} ${L('partite', 'games')})</span>` : ''}</b><span class="piccolo">${ok ? L('Fatta! Hai ', 'Done! You have ') : L('Premio: ', 'Reward: ')}${L('la carta vivida «' + esc(M.carta(D, im.vivida).nome) + '».', 'the vivid card “' + esc(M.carta(D, im.vivida).nome) + '”.')}</span></div></div>`; }).join('')
     + `<p class="piccolo">${L('Le imprese danno anche 1 goccia in più a ogni partita in cui le fai (al massimo 2). Le carte vivide sono uguali alle altre, solo più brillanti.', 'Quests also give 1 extra drop in every game where you do them (at most 2). Vivid cards are the same as the others, just brighter.')}</p>`;
-  app.innerHTML = `<div class="editor"><div class="testa"><button data-a="indietro" aria-label="${L('Torna al menu', 'Back to the menu')}">←</button><h2 style="margin:0;flex:1" class="titolo">${L('Collezione', 'Collection')}</h2></div>
+  app.innerHTML = `<div class="editor"><div class="testa col-t"><button data-a="indietro" aria-label="${L('Torna al menu', 'Back to the menu')}">←</button><h2 style="margin:0;flex:1" class="titolo">${L('Collezione', 'Collection')}</h2></div>
     <div class="col-testa"><span class="val">✧ ${L('Polvere', 'Dust')}: <b>${C.polvere}</b></span><span class="val">${L('Partite', 'Games')}: ${C.partite} (${L('vinte', 'won')} ${C.vinte})</span><span class="val">${L('Premio pieno oggi: ancora', 'Full-reward games left today:')} ${pieneOggi}</span></div>
     ${nb ? `<button class="oro" data-a="bustine">✉ ${EN ? 'Open ' + (nb === 1 ? 'the pack' : 'the ' + nb + ' packs') : 'Apri ' + (nb === 1 ? 'la bustina' : 'le ' + nb + ' bustine')}</button>` : ''}
     <div class="schede">${[['sentieri', L('Sentieri', 'Paths')], ['carte', L('Carte', 'Cards')], ['imprese', L('Imprese', 'Quests')]].map(([k, t]) => `<button data-tab="${k}" class="${tab === k ? 'sel' : ''}">${t}</button>`).join('')}</div>
     ${corpo}
-    <div class="riquadro piccolo" style="margin-top:8px">${L('Prototipo', 'Prototype')}: <label><input type="checkbox" data-prova ${C.prova ? 'checked' : ''}> ${L('tutte le carte e tutti i famigli sbloccati, per provare i mazzi.', 'all cards and all familiars unlocked, to try out decks.')}</label> <button data-a="ricomincia" style="margin-left:6px;padding:5px 9px;font-size:12px">${L('Ricomincia la collezione', 'Restart the collection')}</button></div>${barraTab(tab === 'sentieri' ? 'sentieri' : 'collezione')}</div>`;
+    ${PROVA ? `<div class="riquadro piccolo"><label style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" data-prova ${C.prova ? 'checked' : ''}><span>Prova: tutte le carte e tutti i famigli sbloccati.</span></label></div>` : ''}${barraTab(tab === 'sentieri' ? 'sentieri' : 'collezione')}</div>`;
   modoApp('con-tab'); legaTab();
   const q = x => app.querySelector(x);
   q('[data-a="indietro"]').onclick = () => { U.schermo = 'menu'; disegna(); };
@@ -5754,11 +5780,7 @@ function collezione(){
   app.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { U.colTab = b.dataset.tab; collezione(); });
   app.querySelectorAll('[data-cfiltro]').forEach(b => b.onclick = () => { U.colFiltro = b.dataset.cfiltro; collezione(); });
   app.querySelectorAll('[data-vedi]').forEach(b => b.onclick = () => dettaglio(b.dataset.vedi));
-  q('[data-prova]').onchange = e => { C.prova = e.target.checked; salvaCol(C); collezione(); };
-  q('[data-a="ricomincia"]').onclick = () => {
-    const v = modale(L(`<h2>Ricominciare la collezione?</h2><p>Perdi le carte trovate, la polvere e i sentieri, e scegli di nuovo il primo famiglio. I tuoi mazzi restano, ma potrebbero mancare delle carte.</p><div class="secondari"><button class="oro" data-si>Sì, ricomincia</button></div>`, `<h2>Restart the collection?</h2><p>You lose the cards you found, your dust and your paths, and you choose your first familiar again. Your decks stay, but some cards may be missing.</p><div class="secondari"><button class="oro" data-si>Yes, restart</button></div>`));
-    v.querySelector('[data-si]').onclick = () => { COL = null; try { localStorage.removeItem(CHIAVE + '-collezione'); } catch (e) {} v.remove(); primoMazzo(); };
-  };
+  if (PROVA) q('[data-prova]').onchange = e => { C.prova = e.target.checked; salvaCol(C); collezione(); };
 }
 
 // ---------- modali ----------
@@ -5769,7 +5791,7 @@ function modale(html, dopo){
   document.body.appendChild(v);
   return v;
 }
-function poppy(righe){ return righe.map(r => `<div class="poppy"><div class="avatar" aria-hidden="true">✶</div><div class="fumetto">${esc(r)}</div></div>`).join(''); }
+function poppy(righe){ return righe.map(r => `<div class="poppy">${AVATAR('avatar', 'div')}<div class="fumetto">${esc(r)}</div></div>`).join(''); }
 function regole(){
   const v = modale(`<h2>${L('Come si gioca', 'How to play')}</h2>${poppy(D.poppy.benvenuto.concat(D.poppy.regole))}
   <div class="riquadro piccolo" style="margin-top:10px;color:var(--testo)">${EN ? `<b>In short.</b> 7 turns, 3 places drawn at random from 7 (one is revealed each turn in the first three). You start with 6 cards; each turn you draw 1 (not on the first); you may <b>fade</b> one card (it goes into your Memory: +1 Light right away and +1 every turn after); you spend Light to put cards on the places; then all the cards are revealed: first all the cards of whoever is winning more places (on a tie, it alternates), and for each player first the allies, then the spells. At the end, whoever has more Power in 2 places out of 3 wins. The <b>Journal</b>, under the “End Turn” button, tells you what happened.
@@ -5777,13 +5799,57 @@ function regole(){
   <br><br><b>Together:</b> the Threat shows first where it is coming (a dashed red card). The rift arrives on turn 4 and grows every turn.` : `<b>In breve.</b> 7 turni, 3 luoghi pescati a sorte fra 7 (se ne scopre uno a turno nei primi tre). Si parte con 6 carte; ogni turno ne peschi 1 (non nel primo); puoi <b>sbiadire</b> una carta (va nella Memoria: +1 Luce subito e +1 a ogni turno dopo); spendi la Luce per mettere carte sui luoghi; poi tutte le carte si scoprono: prima tutte quelle di chi sta vincendo più luoghi (a parità si alterna), e di ognuno prima gli alleati, poi gli incantesimi. Alla fine vince chi ha più Forza in 2 luoghi su 3. Il <b>Diario</b>, sotto il bottone «Fine turno», racconta che cosa è successo.
   <br><br><b>Velata:</b> l'avversario non la vede fino alla fine, ma vede quanto è costata. <b>Eco N:</b> l'effetto più forte se hai almeno N ricordi nella Memoria. <b>Lascito</b> (le carte con la «L»): quando sbiadisci la carta, fa subito un piccolo effetto, poi va nella Memoria come sempre. <b>Brucia N:</b> le carte di Magia Oscura sono molto forti, ma quando le giochi N ricordi della tua Memoria spariscono per sempre: da quel momento hai N Luce in meno a ogni turno. Conviene usarle verso la fine. Gli incantesimi non occupano posto: fanno il loro effetto e vanno via. Si mettono solo dove possono fare qualcosa: dove hai già un alleato, o dove l'avversario ha una carta scoperta, secondo quello che dice la carta.
   <br><br><b>Insieme:</b> la Minaccia mostra prima dove arriva (carta tratteggiata rossa). Lo squarcio arriva al turno 4 e cresce ogni turno.`}</div>
-  <div class="riquadro piccolo" style="margin-top:10px;color:var(--testo)"><b>${L('Lingua', 'Language')}</b> <span class="lingua-b"><button data-lingua="it" class="${EN ? '' : 'sel'}">Italiano</button> <button data-lingua="en" class="${EN ? 'sel' : ''}">English</button></span></div>
+  <div class="secondari" style="margin-top:10px"><button data-a="impostazioni">${L('Impostazioni: lingua, suoni, privacy', 'Settings: language, sound, privacy')}</button></div>`);
+  v.querySelector('[data-a="impostazioni"]').onclick = () => { v.remove(); impostazioni(); };
+}
+// 1.4: Impostazioni (prima erano in fondo alle Regole). In partita non si può azzerare la collezione
+const PRIVACY = 'https://alessiomanneschi81-hue.github.io/aethernia/privacy.html';
+function impostazioni(inPartita){
+  const v = modale(`<div class="imp-testa">${ha('poppy') ? arte('poppy') : ''}<div><h2>${L('Impostazioni', 'Settings')}</h2><span class="piccolo">Aethernia · ${L('Il prezzo dei ricordi', 'The Price of Memories')}<br>${esc(D.versione)}</span></div></div>
+  <div class="riquadro piccolo" style="margin-top:12px;color:var(--testo)"><b>${L('Lingua', 'Language')}</b> <span class="lingua-b"><button data-lingua="it" class="${EN ? '' : 'sel'}">Italiano</button> <button data-lingua="en" class="${EN ? 'sel' : ''}">English</button></span></div>
   ${SUONO.comandi()}
-  <p class="piccolo" style="margin-top:10px">${L('<b>Privacy.</b> Il gioco non raccoglie nessun dato: niente account, pubblicità, acquisti o tracciamento. Partite, collezione e mazzi restano solo su questo dispositivo.', '<b>Privacy.</b> The game collects no data: no accounts, ads, purchases or tracking. Games, collection and decks stay only on this device.')}</p>`);
+  <div class="riquadro piccolo" style="margin-top:10px;color:var(--testo)">${L('<b>Privacy.</b> Il gioco non raccoglie nessun dato: niente account, pubblicità, acquisti o tracciamento. Partite, collezione e mazzi restano solo su questo dispositivo.', '<b>Privacy.</b> The game collects no data: no accounts, ads, purchases or tracking. Games, collection and decks stay only on this device.')}
+    <br><a href="${PRIVACY}" target="_blank" rel="noopener" style="color:var(--luce);display:inline-block;padding:10px 0 4px">${L('Leggi l\'informativa sulla privacy', 'Read the privacy policy')}</a></div>
+  ${!inPartita && col() ? `<div class="riquadro piccolo" style="margin-top:10px;color:var(--testo)"><b>${L('Collezione', 'Collection')}</b><p style="margin:4px 0 8px">${L('Puoi ricominciare da capo, con un altro primo famiglio.', 'You can start over with a different first familiar.')}</p><button data-a="ricomincia">${L('Ricomincia la collezione', 'Restart the collection')}</button></div>` : ''}`);
   SUONO.legaComandi(v);
   // 1.3 ✦ G70: cambio di lingua (resta salvato sul telefono; la pagina si ricarica, la partita in corso resta)
   v.querySelectorAll('[data-lingua]').forEach(b => b.onclick = () => { if (b.dataset.lingua === LINGUA) return; try { localStorage.setItem('prezzo-ricordi-v1-lingua', b.dataset.lingua); } catch (e) {} try { location.reload(); } catch (e) {} });
+  const rc = v.querySelector('[data-a="ricomincia"]'); if (rc) rc.onclick = () => { v.remove(); ricominciaCollezione(); };
+  return v;
 }
+function ricominciaCollezione(){
+  const v = modale(L(`<h2>Ricominciare la collezione?</h2><p>Perdi le carte trovate, la polvere e i sentieri, e scegli di nuovo il primo famiglio. I tuoi mazzi restano, ma potrebbero mancare delle carte.</p><div class="secondari"><button class="oro" data-si>Sì, ricomincia</button></div>`, `<h2>Restart the collection?</h2><p>You lose the cards you found, your dust and your paths, and you choose your first familiar again. Your decks stay, but some cards may be missing.</p><div class="secondari"><button class="oro" data-si>Yes, restart</button></div>`));
+  v.querySelector('[data-si]').onclick = () => { COL = null; try { localStorage.removeItem(CHIAVE + '-collezione'); } catch (e) {} v.remove(); primoMazzo(); };
+}
+// 1.4: il menu della partita. Uscire non perde niente: la partita resta salvata e si riprende dalla Casa
+function menuPartita(){
+  if (document.querySelector('.velo')) return;
+  const v = modale(`<h2>${L('Partita in pausa', 'Game paused')}</h2><div class="voci">
+    <button data-m="regole">${L('Regole', 'Rules')}</button>
+    <button data-m="imp">${L('Impostazioni', 'Settings')}<span>${L('lingua, suoni, privacy', 'language, sound, privacy')}</span></button>
+    <button data-m="da-capo">${L('Ricomincia la partita', 'Restart the game')}<span>${L('questa partita si perde', 'you lose this game')}</span></button>
+    <button data-m="esci">${L('Esci e torna alla Casa', 'Leave and go Home')}<span>${L('la partita resta salvata: la riprendi quando vuoi', 'your game is saved: pick it up whenever you like')}</span></button></div>`);
+  v.classList.add('pausa');
+  v.querySelector('[data-chiudi]').textContent = L('Continua a giocare', 'Keep playing');
+  const q = x => v.querySelector(`[data-m="${x}"]`);
+  q('regole').onclick = () => { v.remove(); regole(); };
+  q('imp').onclick = () => { v.remove(); impostazioni(true); };
+  q('esci').onclick = () => { v.remove(); salva(); U.schermo = 'menu'; disegna(); };
+  q('da-capo').onclick = () => { v.remove();
+    const w = modale(`<h2>${L('Ricominciare la partita?', 'Restart the game?')}</h2><p>${L('Questa partita si perde e ne comincia una nuova, con le stesse scelte.', 'You lose this game and a new one starts, with the same choices.')}</p><div class="secondari"><button class="oro" data-si>${L('Sì, ricomincia', 'Yes, restart')}</button></div>`);
+    w.querySelector('[data-chiudi]').textContent = L('No, continua', 'No, keep playing');
+    w.querySelector('[data-si]').onclick = () => { w.remove(); pulisciVolanti(); if (S && S.guidata) iniziaGuida(); else inizia(); };
+  };
+}
+// 1.4: tasto «indietro» del telefono (lo chiama l'app Android). true = ci ha pensato il gioco, false = l'app va in sottofondo
+window.INDIETRO = () => { try {
+  const v = [...document.querySelectorAll('.velo')].pop();
+  if (v) { const c = v.querySelector('[data-chiudi]'); if (c) c.click(); else v.remove(); return true; }
+  if (U.schermo === 'tavolo' && S && !S.fine) { menuPartita(); return true; }
+  if (U.schermo === 'menu' || U.schermo === 'primo') return false;
+  if (S && S.fine) S = null;
+  U.esitoB = null; U.schermo = 'menu'; disegna(); return true;
+} catch (e) { return false; } };
 function tipoTesto(d){
   const f = forma(d.forma || 'oscura');
   const tipo = d.tipo ? (d.tipo === 'alleato' ? L('Alleato', 'Ally') : L('Incantesimo', 'Spell')) : L('Minaccia', 'Threat');
@@ -5898,7 +5964,7 @@ function disegna(){
   if (S.modo === 'sfida') avv = avversari.map(a => `<div class="avv">${arte('fam-' + a.famiglio, 'ritr')}<div><b>${esc(a.nome)}</b>${L('Memoria', 'Memory')} ${a.memoria.length} · ${L('mano', 'hand')} ${a.mano.length}${M.famiglioAttivo(S, a) ? '' : L(' · ferito', ' · hurt')}</div></div>`).join('');
   else avv = `<div class="avv">${arte(D.minaccia.capo.id, 'ritr')}<div><b>${L('La Minaccia', 'The Threat')}</b>${S.turno < 4 ? L('lo squarcio arriva al turno 4', 'the rift arrives on turn 4') : L('lo squarcio è aperto', 'the rift is open')}</div></div>`;
   const pips = Array.from({ length: M.turniDi(S) }, (_, i) => `<i class="${i + 1 < S.turno ? 'fatto' : i + 1 === S.turno ? 'ora' : ''}"></i>`).join('');
-  const testa = `<div class="testa"><div class="sx"><button class="menu-b ico" data-a="menu" aria-label="${L('Torna al menu', 'Back to the menu')}">${ICONE.menu}</button><button class="ico" data-a="diario-t" aria-label="${L('Diario della partita', 'Game journal')}">${ICONE.diario}</button>${SUONO.bottone()}</div>
+  const testa = `<div class="testa"><div class="sx"><button class="menu-b ico" data-a="menu" aria-label="${L('Menu della partita', 'Game menu')}">${ICONE.menu}</button><button class="ico" data-a="diario-t" aria-label="${L('Diario della partita', 'Game journal')}">${ICONE.diario}</button>${SUONO.bottone()}</div>
     <div><div class="turno">${L('Turno', 'Turn')} ${S.turno} ${L('di', 'of')} ${M.turniDi(S)}</div><div class="pips" aria-hidden="true">${pips}</div></div>${avv}</div>`;
 
   const colonne = S.luoghi.map((l, li) => {
@@ -5933,12 +5999,12 @@ function disegna(){
     const d = M.carta(D, selC.cid);
     const puoi = aperti.some(li => M.puoGiocare(D, S, U.vista, selC.uid, li));
     const nota = puoi ? L('tocca un luogo che brilla', 'tap a glowing place') : d.costo > libera ? L('serve più Luce', 'needs more Light') : d.tipo === 'incantesimo' ? L('ancora nessun bersaglio', 'no target yet') : L('non c\'è posto', 'no room');
-    isp = `<div class="ispettore"><div class="testi"><div class="nome">${esc(d.nome)} <span class="tipo" style="font-family:var(--ui);font-weight:400;color:${puoi ? 'var(--luce)' : 'var(--tenue)'}">· ${nota}</span></div><div class="testo">${esc(d.testo)}</div></div>
+    isp = `<div class="ispettore"><div class="testi"><div class="nome">${esc(d.nome)}</div><div class="nota ${puoi ? 'si' : ''}">${nota}</div><div class="testo">${esc(d.testo)}</div></div>
       <div class="bottoni"><button data-a="sbiadisci" ${M.puoSbiadire(S, U.vista, selC.uid) ? '' : 'disabled'}>${L('Sbiadisci +1', 'Fade +1')}</button><button data-a="info">${L('Leggi', 'Read')}</button></div></div>`;
-  } else if (U.riepilogo && U.riepilogo === U.poppyTesto) isp = `<div class="ispettore vuoto poppy lungo" role="status"><span class="av" aria-hidden="true">✶</span><span>${esc(U.riepilogo)}</span></div>`;
+  } else if (U.riepilogo && U.riepilogo === U.poppyTesto) isp = `<div class="ispettore vuoto poppy lungo" role="status">${AVATAR('av', 'span')}<span>${esc(U.riepilogo)}</span></div>`;
   else if (U.riepilogo) isp = `<div class="ispettore vuoto ${U.legameScelta ? 'legame' : ''}">${esc(U.riepilogo)}</div>`;
   else if (S.guidata) isp = '';
-  else if (consiglio()) isp = `<div class="ispettore vuoto poppy" role="status"><span class="av" aria-hidden="true">✶</span><span>${esc(consiglio().testo)}</span></div>`;
+  else if (consiglio()) isp = `<div class="ispettore vuoto poppy" role="status">${AVATAR('av', 'span')}<span>${esc(consiglio().testo)}</span></div>`;
   else isp = `<div class="ispettore vuoto">${g.sbiadito ? L('Hai già sbiadito un ricordo in questo turno. Ora gioca le carte che puoi pagare.', 'You\'ve already faded a memory this turn. Now play the cards you can pay for.') : L('Tocca una carta della mano: puoi sbiadirla per avere Luce, o metterla su un luogo.', 'Tap a card in your hand: you can fade it to get Light, or put it on a place.')}</div>`;
 
   const barra = `<div class="barra">
@@ -5955,7 +6021,7 @@ function disegna(){
   // 1.1 ✦ G62–G65: il tavolo sta tutto in uno schermo; su tablet in orizzontale va su tre colonne
   modoApp('gioco');
   app.innerHTML = `<div class="tavolo"><div class="t-testa">${testa}</div>`
-    + (gd ? `<div class="t-guida"><div class="guida" role="status"><div class="avatar" aria-hidden="true">✶</div><div class="fumetto">${esc(gd.testo)}</div></div></div>` : '')
+    + (gd ? `<div class="t-guida"><div class="guida" role="status">${AVATAR('avatar', 'div')}<div class="fumetto">${esc(gd.testo)}</div></div></div>` : '')
     + `<div class="t-luoghi"><div class="luoghi ${S.luoghi.length === 1 ? 'uno' : ''}">${colonne}</div></div>`
     + `<div class="t-barra">${barra}</div><div class="t-isp">${isp}</div>`
     + `<div class="t-mano"><div class="mano">${mano}</div><div class="log">${compagni.length ? L('Giochi insieme a ', 'You\'re playing with ') + esc(compagni[0].nome) + '.' : ''}</div></div>`
@@ -5964,7 +6030,7 @@ function disegna(){
   U.flip = null; U.pulsa = false;
   if (U.banner) { banner(U.banner[0], U.banner[1]); U.banner = null; }
 
-  app.querySelector('[data-a="menu"]').onclick = () => { salva(); U.schermo = 'menu'; disegna(); };
+  app.querySelector('[data-a="menu"]').onclick = menuPartita;
   const tocca = (el, fn) => { el.onclick = fn; el.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(e); } }; };
   app.querySelectorAll('.mano .c').forEach(el => { tocca(el, () => { if (U.trascinato) { U.trascinato = false; return; } const uid = +el.dataset.uid; U.sel = U.sel === uid ? null : uid; if (U.sel != null) SUONO.effetto('carta-tocca'); U.legameScelta = false; U.riepilogo = null; disegna(); }); trascina(el, g); });
   app.querySelectorAll('.luogo[data-luogo]').forEach(el => el.onclick = e => {
@@ -6015,6 +6081,7 @@ function disegna(){
 
 // ---------- 1.1 ✦ G64: vivi o paga ----------
 const ICONE = {
+  ingranaggio: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8"/><circle cx="12" cy="12" r="6.6"/></svg>',
   menu: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
   diario: '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5.5C6.5 4 9.5 4 12 6c2.5-2 5.5-2 8-.5V19c-2.5-1.5-5.5-1.5-8 .5-2.5-2-5.5-2-8-.5z"/><path d="M12 6v13.5"/></svg>'
 };
